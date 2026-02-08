@@ -17,14 +17,11 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [loadingTasks, setLoadingTasks] = useState(true);
 
-  const userId = session?.user?.id;
-  const token = (session as unknown as { session?: { token?: string } })?.session?.token;
-
   const fetchTasks = useCallback(async () => {
-    if (!userId || !token) return;
+    if (!session) return;
     setLoadingTasks(true);
     try {
-      const data = await listTasks(userId, token, status);
+      const data = await listTasks(status);
       setTasks(data);
       setError("");
     } catch (err) {
@@ -32,7 +29,7 @@ export default function DashboardPage() {
     } finally {
       setLoadingTasks(false);
     }
-  }, [userId, token, status]);
+  }, [session, status]);
 
   useEffect(() => {
     if (!isPending && !session) {
@@ -41,15 +38,15 @@ export default function DashboardPage() {
   }, [isPending, session, router]);
 
   useEffect(() => {
-    if (userId && token) {
+    if (session) {
       fetchTasks();
     }
-  }, [userId, token, fetchTasks]);
+  }, [session, fetchTasks]);
 
   async function handleCreate(title: string, description: string | null) {
-    if (!userId || !token) return;
+    if (!session) return;
     try {
-      await createTask(userId, token, { title, description });
+      await createTask({ title, description });
       await fetchTasks();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create task");
@@ -57,9 +54,9 @@ export default function DashboardPage() {
   }
 
   async function handleToggle(taskId: number) {
-    if (!userId || !token) return;
+    if (!session) return;
     try {
-      await toggleComplete(userId, token, taskId);
+      await toggleComplete(taskId);
       await fetchTasks();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to toggle task");
@@ -67,9 +64,9 @@ export default function DashboardPage() {
   }
 
   async function handleUpdate(taskId: number, title: string, description: string | null) {
-    if (!userId || !token) return;
+    if (!session) return;
     try {
-      await updateTask(userId, token, taskId, { title, description });
+      await updateTask(taskId, { title, description });
       await fetchTasks();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update task");
@@ -77,9 +74,9 @@ export default function DashboardPage() {
   }
 
   async function handleDelete(taskId: number) {
-    if (!userId || !token) return;
+    if (!session) return;
     try {
-      await deleteTask(userId, token, taskId);
+      await deleteTask(taskId);
       await fetchTasks();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete task");

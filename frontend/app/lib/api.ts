@@ -1,6 +1,12 @@
 import type { Task, TaskCreate, TaskUpdate } from "@/app/types/task";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+/**
+ * BFF API Client
+ *
+ * Calls Next.js API routes (NOT FastAPI directly).
+ * The BFF layer handles session extraction and JWT forwarding.
+ * Browser never sees or handles JWT tokens.
+ */
 
 async function apiClient<T>(
   path: string,
@@ -11,10 +17,11 @@ async function apiClient<T>(
     ...((options.headers as Record<string, string>) || {}),
   };
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetch(path, {
     ...options,
     headers,
-    credentials: "include",
+    credentials: "include", // Send cookies (Better Auth session)
+    cache: "no-store",
   });
 
   if (!res.ok) {
@@ -25,70 +32,61 @@ async function apiClient<T>(
   return res.json();
 }
 
-export function listTasks(
-  userId: string,
-  token: string,
-  status?: string
-): Promise<Task[]> {
+/**
+ * List all tasks for the authenticated user
+ * Calls: GET /api/tasks (BFF route)
+ */
+export function listTasks(status?: string): Promise<Task[]> {
   const query = status && status !== "all" ? `?status=${status}` : "";
-  return apiClient<Task[]>(`/api/${userId}/tasks${query}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  return apiClient<Task[]>(`/api/tasks${query}`);
 }
 
-export function createTask(
-  userId: string,
-  token: string,
-  data: TaskCreate
-): Promise<Task> {
-  return apiClient<Task>(`/api/${userId}/tasks`, {
+/**
+ * Create a new task
+ * Calls: POST /api/tasks (BFF route)
+ */
+export function createTask(data: TaskCreate): Promise<Task> {
+  return apiClient<Task>(`/api/tasks`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify(data),
   });
 }
 
-export function getTask(
-  userId: string,
-  token: string,
-  taskId: number
-): Promise<Task> {
-  return apiClient<Task>(`/api/${userId}/tasks/${taskId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+/**
+ * Get a single task by ID
+ * Calls: GET /api/tasks/[id] (BFF route)
+ */
+export function getTask(taskId: number): Promise<Task> {
+  return apiClient<Task>(`/api/tasks/${taskId}`);
 }
 
-export function updateTask(
-  userId: string,
-  token: string,
-  taskId: number,
-  data: TaskUpdate
-): Promise<Task> {
-  return apiClient<Task>(`/api/${userId}/tasks/${taskId}`, {
+/**
+ * Update a task
+ * Calls: PUT /api/tasks/[id] (BFF route)
+ */
+export function updateTask(taskId: number, data: TaskUpdate): Promise<Task> {
+  return apiClient<Task>(`/api/tasks/${taskId}`, {
     method: "PUT",
-    headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify(data),
   });
 }
 
-export function deleteTask(
-  userId: string,
-  token: string,
-  taskId: number
-): Promise<{ detail: string }> {
-  return apiClient<{ detail: string }>(`/api/${userId}/tasks/${taskId}`, {
+/**
+ * Delete a task
+ * Calls: DELETE /api/tasks/[id] (BFF route)
+ */
+export function deleteTask(taskId: number): Promise<{ detail: string }> {
+  return apiClient<{ detail: string }>(`/api/tasks/${taskId}`, {
     method: "DELETE",
-    headers: { Authorization: `Bearer ${token}` },
   });
 }
 
-export function toggleComplete(
-  userId: string,
-  token: string,
-  taskId: number
-): Promise<Task> {
-  return apiClient<Task>(`/api/${userId}/tasks/${taskId}/complete`, {
+/**
+ * Toggle task completion status
+ * Calls: PATCH /api/tasks/[id]/complete (BFF route)
+ */
+export function toggleComplete(taskId: number): Promise<Task> {
+  return apiClient<Task>(`/api/tasks/${taskId}/complete`, {
     method: "PATCH",
-    headers: { Authorization: `Bearer ${token}` },
   });
 }
