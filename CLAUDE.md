@@ -208,3 +208,10 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 
 ## Code Standards
 See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+
+## Active Technologies
+- Python 3.11+, TypeScript/Node 20+ + FastAPI, SQLModel, python-jose (JWT), uvicorn, Next.js (App Router), Better Auth (001-rest-endpoints)
+- Neon Serverless PostgreSQL via DATABASE_URL (001-rest-endpoints)
+
+## Recent Changes
+- 001-rest-endpoints: Added Python 3.11+, TypeScript/Node 20+ + FastAPI, SQLModel, python-jose (JWT), uvicorn, Next.js (App Router), Better Auth

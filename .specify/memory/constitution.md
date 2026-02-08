@@ -1,55 +1,111 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report:
+Version change: 1.1.0 → 1.2.0
+Modified principles: All principles updated to cover both Phase II and Phase III
+Added sections: Phase II Standards, Phase III Standards, Technology Constraints, Development Workflow sections
+Removed sections: None
+Templates requiring updates:
+- ✅ plan-template.md - aligned with new principles
+- ✅ spec-template.md - scope requirements aligned
+- ✅ tasks-template.md - task categorization updated
+Templates unchanged:
+- ✅ commands/*.md - no specific updates needed
+Follow-up TODOs: None
+-->
+
+# Phase II + Phase III – Todo Application Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Spec-First Development
+All contracts and behaviors MUST be defined before code implementation. Database schemas, API contracts, authentication rules, and agent behaviors MUST be documented in specifications prior to writing any code.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Stateless Backend Architecture
+The backend MUST be stateless. No server-side session memory or in-memory application state is allowed between requests. Every request MUST be independently reconstructable using database state and request data only.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Database as Single Source of Truth
+The database is the single source of truth for all application state. Tasks, conversations, messages, and user associations MUST be persisted in the database. No in-memory cache may hold authoritative state.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Tool-Driven Intelligence
+The AI agent MUST perform all task-related operations exclusively via MCP tools. The agent MUST NOT simulate task changes in text without calling tools. MCP tools MUST be stateless and persist all changes to the database.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Reliability Over Cleverness
+The system MUST prioritize predictable, debuggable, and testable behavior over complex or implicit logic. Simplicity is preferred unless additional complexity provides clear, measurable value.
 
-### [PRINCIPLE_6_NAME]
+### VI. Explainable Agent Decisions
+All agent actions MUST be explainable and traceable via tool_calls. Every state-changing action taken by the AI MUST correspond to an explicit MCP tool invocation.
 
+---
 
-[PRINCIPLE__DESCRIPTION]
+## Phase II (Web Application) Standards
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- REST API endpoints MUST match the specified contract:
+  - GET /api/{user_id}/tasks
+  - POST /api/{user_id}/tasks
+  - GET /api/{user_id}/tasks/{id}
+  - PUT /api/{user_id}/tasks/{id}
+  - DELETE /api/{user_id}/tasks/{id}
+  - PATCH /api/{user_id}/tasks/{id}/complete
+- All REST API requests MUST include a valid JWT in the `Authorization: Bearer <token>` header.
+- FastAPI MUST verify JWTs using the shared `BETTER_AUTH_SECRET`.
+- The authenticated user ID extracted from the JWT MUST match the `{user_id}` path parameter.
+  - Missing or invalid token → 401 Unauthorized
+  - Token user mismatch → 403 Forbidden
+- All database queries MUST be scoped by the authenticated user_id.
+- The frontend (Next.js) MUST attach the JWT to every backend API request.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+---
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Phase III (AI Chatbot) Standards
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- The chatbot MUST expose a single stateless endpoint:
+  - POST /api/{user_id}/chat
+- Conversation and message history MUST be persisted in the database.
+- The server MUST reconstruct conversation context from the database on every request.
+- The agent MAY chain multiple MCP tools in a single turn when required.
+- If task identity is ambiguous, the agent MUST resolve ambiguity via list_tasks before acting.
+- The agent MUST confirm every successful action with a friendly response.
+- Errors (e.g., task not found, invalid input) MUST be handled gracefully and communicated clearly.
+
+---
+
+## Technology Constraints
+
+- Backend: Python FastAPI
+- ORM: SQLModel
+- Database: Neon Serverless PostgreSQL
+- Authentication: Better Auth (JWT-based)
+- AI Framework: OpenAI Agents SDK
+- MCP Server: Official MCP SDK only
+- Frontend (Phase II): Next.js (App Router)
+- Frontend (Phase III): OpenAI ChatKit
+
+---
+
+## Development Workflow
+
+All development MUST follow the Spec-Driven Development workflow:
+1. Constitution
+2. Specify
+3. Clarify
+4. Plan
+5. Tasks
+6. Implement
+
+Specifications MUST be updated before changing behavior. Implementation MUST conform to approved specs. Tests and demos MUST validate compliance with this constitution.
+
+---
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs all Phase II and Phase III development activities.
+Deviations from this constitution REQUIRE explicit documentation and approval (ADR).
+All code reviews MUST verify:
+- Statelessness compliance
+- MCP tool usage for AI actions
+- Database-first persistence
+- Authentication and user isolation
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.2.0
+**Ratified**: 2026-02-08
+**Last Amended**: 2026-02-08
