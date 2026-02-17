@@ -10,8 +10,9 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
  */
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const { session, userId, token } = await getAuthenticatedSession(
     request.headers
   );
@@ -25,7 +26,7 @@ export async function PATCH(
 
   try {
     const response = await fetch(
-      `${BACKEND_URL}/api/${userId}/tasks/${params.id}/complete`,
+      `${BACKEND_URL}/api/${userId}/tasks/${id}/complete`,
       {
         method: "PATCH",
         headers: {

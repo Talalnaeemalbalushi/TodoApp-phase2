@@ -8,8 +8,9 @@ const BACKEND_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const { session, userId, token } = await getAuthenticatedSession(
     request.headers
   );
@@ -23,7 +24,7 @@ export async function GET(
 
   try {
     const response = await fetch(
-      `${BACKEND_URL}/api/${userId}/tasks/${params.id}`,
+      `${BACKEND_URL}/api/${userId}/tasks/${id}`,
       {
         method: "GET",
         headers: {
@@ -55,8 +56,9 @@ export async function GET(
  */
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const { session, userId, token } = await getAuthenticatedSession(
     request.headers
   );
@@ -72,7 +74,7 @@ export async function PUT(
     const body = await request.json();
 
     const response = await fetch(
-      `${BACKEND_URL}/api/${userId}/tasks/${params.id}`,
+      `${BACKEND_URL}/api/${userId}/tasks/${id}`,
       {
         method: "PUT",
         headers: {
@@ -104,8 +106,9 @@ export async function PUT(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const { session, userId, token } = await getAuthenticatedSession(
     request.headers
   );
@@ -119,7 +122,7 @@ export async function DELETE(
 
   try {
     const response = await fetch(
-      `${BACKEND_URL}/api/${userId}/tasks/${params.id}`,
+      `${BACKEND_URL}/api/${userId}/tasks/${id}`,
       {
         method: "DELETE",
         headers: {

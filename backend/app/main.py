@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from app.config import settings
 from app.database import create_tables
@@ -31,6 +31,18 @@ app.add_middleware(
 )
 
 app.include_router(tasks_router)
+
+
+@app.get("/", tags=["Health"])
+def root():
+    """Health check / welcome endpoint."""
+    return {"status": "ok", "message": "Todo API is running", "version": "1.0.0"}
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    """Suppress browser favicon requests."""
+    return Response(status_code=204)
 
 
 @app.exception_handler(Exception)
